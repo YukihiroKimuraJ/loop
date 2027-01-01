@@ -16,22 +16,51 @@ export function points(history: History, key: string) {
       .filter((w) => seriesId(s.provider, w) === key)
       .map((w) => ({
         at: s.fetchedAt,
-        value: w.usedPercent,
+        usedPercent: w.usedPercent,
+        remainingPercent: w.remainingPercent,
         end: w.resetsAt,
       })),
   )
 }
-export function weekdayAverages(data: ReturnType<typeof points>) {
+type Reading = ReturnType<typeof points>[number]
+
+// Only the final schedule for a window counts. An increase alone is not a reset.
+export function resetMarkers(history: History, key: string, readings: Reading[]) {
+  const markers: { at: number; before: Reading; after: Reading }[] = []
+  let i = 1
+  const times = history.resets
+    .filter((r) => seriesId(r.provider, r) === key)
+    .map((r) => r.resetsAt)
+    .filter((at): at is number => at !== null)
+    .sort((a, b) => a - b)
+  for (const at of times) {
+    while (i < readings.length && readings[i].at < at) i++
+    if (i === readings.length) break
+    const before = readings[i - 1],
+      after = readings[i]
+    if (before && before.at < at && (after.end === null || after.end > after.at))
+      markers.push({ at, before, after })
+  }
+  return markers
+}
+
+export function weekdayAverages(data: Pick<Reading, 'at' | 'end' | 'usedPercent'>[]) {
   const days = new Map<string, { weekday: number; total: number }>()
   for (let i = 1; i < data.length; i++) {
     const a = data[i - 1],
       b = data[i]
     const date = new Date(b.at),
       key = date.toDateString()
-    if (!a.end || a.end !== b.end || b.at > a.end || b.at - a.at > (2 * day) / 24 || b.value < a.value)
+    if (
+      !a.end ||
+      a.end !== b.end ||
+      b.at > a.end ||
+      b.at - a.at > (2 * day) / 24 ||
+      b.usedPercent < a.usedPercent
+    )
       continue
     const entry = days.get(key) ?? { weekday: date.getDay(), total: 0 }
-    entry.total += b.value - a.value
+    entry.total += b.usedPercent - a.usedPercent
     days.set(key, entry)
   }
   return Array.from('日月火水木金土', (name, i) => {
@@ -43,16 +72,18 @@ export function weekdayAverages(data: ReturnType<typeof points>) {
   })
 }
 // Retain both peaks and troughs for long time ranges.
-export function reducePoints(data: ReturnType<typeof points>) {
+export function reducePoints<T extends Pick<Reading, 'at' | 'remainingPercent'>>(
+  data: T[],
+  keep = new Set<number>(),
+) {
   if (data.length <= 800) return data
   const step = Math.ceil(data.length / 400)
   const result = [data[0]]
   for (let i = 1; i < data.length - 1; i += step) {
     const group = data.slice(i, Math.min(i + step, data.length - 1))
-    const hi = group.reduce((a, b) => (a.value > b.value ? a : b))
-    const lo = group.reduce((a, b) => (a.value < b.value ? a : b))
-    if (hi === lo) result.push(lo)
-    else result.push(...[hi, lo].sort((a, b) => a.at - b.at))
+    const hi = group.reduce((a, b) => (a.remainingPercent > b.remainingPercent ? a : b))
+    const lo = group.reduce((a, b) => (a.remainingPercent < b.remainingPercent ? a : b))
+    for (const p of group) if (p === hi || p === lo || keep.has(p.at)) result.push(p)
   }
   result.push(data.at(-1)!)
   return result

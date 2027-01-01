@@ -192,19 +192,19 @@ test('Historical monthly prices are separated by currency and reflect revisions'
 })
 test('Weekday consumption excludes reset boundaries and long gaps, chart preserves spikes', () => {
   const data = [
-    { at: 1000, value: 5, end: 3000 },
-    { at: 2000, value: 11, end: 3000 },
-    { at: 4000, value: 51, end: 6000 },
+    { at: 1000, usedPercent: 5, end: 3000 },
+    { at: 2000, usedPercent: 11, end: 3000 },
+    { at: 4000, usedPercent: 51, end: 6000 },
   ]
   assert.equal(weekdayAverages(data).find((d) => d.value !== null)?.value, 6)
   const series = Array.from({ length: 10000 }, (_, i) => ({
     at: i,
-    value: i === 1589 ? 92 : 8,
+    remainingPercent: i === 1589 ? 92 : 8,
     end: 10000,
   }))
   const reduced = reducePoints(series)
   assert.ok(reduced.length < 1000)
-  assert.ok(reduced.some((v) => v.value === 92))
+  assert.ok(reduced.some((v) => v.remainingPercent === 92))
 })
 
 test('Error classification is sanitized, auth waits for manual recovery, throttling survives restart', async (t) => {

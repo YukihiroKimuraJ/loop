@@ -531,7 +531,8 @@ output {
   margin-top: 2px;
   color: #9092a1;
 }
-.consumed {
+.remaining {
+  font-weight: 550;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -550,9 +551,6 @@ output {
   display: block;
   min-width: 0;
   border-radius: 5px;
-}
-.remaining {
-  font-weight: 550;
 }
 .arrow {
   color: #737581;
@@ -687,6 +685,23 @@ select {
 }
 .historyBar select {
   max-width: 100%;
+}
+.resetMarkers {
+  color: var(--green);
+}
+.resetNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.afterReset {
+  white-space: nowrap;
+}
+.resetNote > :first-child {
+  color: var(--green);
 }
 .histRow {
   display: flex;
@@ -969,7 +984,7 @@ select {
   }
   .entry {
     grid-template-columns: 1fr auto auto;
-    grid-template-areas: 'brand window pace' 'consumed rem rem' 'deadline deadline deadline';
+    grid-template-areas: 'brand window pace' 'remaining used used' 'deadline deadline deadline';
     gap: 8px 10px;
     padding: 14px;
     min-height: 0;
@@ -988,23 +1003,23 @@ select {
   .pace {
     grid-area: pace;
   }
-  .consumed {
-    grid-area: consumed;
+  .remaining {
+    grid-area: remaining;
     gap: 6px;
   }
   .track {
     width: 42%;
   }
-  .consumed:before {
-    content: '消費';
+  .remaining:before {
+    content: '残り';
     color: var(--muted);
   }
-  .remaining {
-    grid-area: rem;
+  .consumed {
+    grid-area: used;
     text-align: right;
   }
-  .remaining:before {
-    content: '残り ';
+  .consumed:before {
+    content: '消費 ';
     color: var(--muted);
   }
   .deadline {

@@ -78,8 +78,8 @@ If your status line already saves JSON containing `rate_limits` to a private fil
 
 ## Reading the dashboard
 
-- **Overview (概要)** — Gauges show what's left. Bars show what you've used. Switch windows or model groups and select a gauge for reset times and forecasts. Stale readings and failed checks are excluded from recommendations.
-- **History (履歴・分析)** — Compare the last 24 hours, 7, 30 or 90 days. Check the last reading before each reset to see how much quota you left unused.
+- **Overview (概要)** — Gauges and bars both show the remaining quota and decrease as you use it. Switch windows or model groups and select a gauge for reset times and forecasts. Stale readings and failed checks are excluded from recommendations.
+- **History (履歴・分析)** — Track remaining quota over 24 hours or 7, 30 or 90 days. The chart marks scheduled resets and shows readings on either side of the latest one.
 - **Subscriptions (契約管理)** — Record plans, prices and renewal dates. Loop converts annual prices to monthly costs. You can also track subscriptions such as music and video services.
 
 ## How it works
@@ -94,7 +94,7 @@ If your status line already saves JSON containing `rate_limits` to a private fil
 
 Claude Desktop history uses an undocumented format and may lag behind. It has no reset times, so Loop skips forecasts and recommendations for those readings. If Claude Code and Desktop use different accounts, disable Desktop history with `LOOP_CLAUDE_DESKTOP=0 npm start`.
 
-Loop is an independent project. The polling intervals are Loop defaults and carry no guarantee of provider approval. Check the terms for each service you use.
+The polling intervals are Loop defaults and carry no guarantee of provider approval.
 
 History stays on your Mac in `~/Library/Application Support/Loop` by default. Closing the browser leaves collection running while the server is up. Use the gear icon to pause individual services without deleting their history. A CLI command that's already running may still finish.
 
@@ -105,6 +105,14 @@ Further reading in Japanese · [Providers](docs/providers.md) · [Forecasts](doc
 ## Contributing
 
 See the [contribution guide](CONTRIBUTING.md) for development and testing instructions. Use [Issues](https://github.com/YukihiroKimuraJ/loop/issues/new/choose) for bugs and ideas. [Report vulnerabilities privately](SECURITY.md). Leave out credentials, billing details and real usage history.
+
+## Disclaimer
+
+Loop is an unofficial open source project. It is independent of the service providers and has no affiliation with or endorsement from them.
+
+Loop does not guarantee the accuracy of usage data, reset times, forecasts or recommendations. Check each provider’s official information before making important decisions.
+
+Review each provider’s terms of service and use Loop at your own risk. To the fullest extent permitted by applicable law, the authors accept no liability for damages arising from use of this software.
 
 ## License and credits
 

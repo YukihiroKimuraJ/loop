@@ -4,6 +4,10 @@ import {
   CartesianGrid,
   LineChart,
   Line,
+  LineDrawShape,
+  usePlotArea,
+  useXAxisScale,
+  useYAxisScale,
   BarChart,
   Bar,
   XAxis,
@@ -11,7 +15,7 @@ import {
   Tooltip,
 } from 'recharts'
 import { providers, type History } from '../shared/model.ts'
-import { seriesId, points, weekdayAverages, reducePoints } from '../shared/history.ts'
+import { seriesId, points, resetMarkers, weekdayAverages, reducePoints } from '../shared/history.ts'
 import type { Client } from './client'
 import { date, pct, money, colors } from './ui'
 const axis = { tick: { fill: '#999ba9', fontSize: 11 }, tickLine: false, axisLine: false }
@@ -19,6 +23,71 @@ const tip = {
   contentStyle: { background: '#1c1d24', border: '1px solid #41414a', borderRadius: 8, fontSize: 12 },
   cursor: { fill: '#ffffff08', stroke: '#494953' },
 }
+function ResetMarkers({ markers }: { markers: ReturnType<typeof resetMarkers> }) {
+  const plot = usePlotArea(),
+    x = useXAxisScale(),
+    y = useYAxisScale()
+  const latest = markers.at(-1)
+  if (!plot || !x || !y || !latest) return null
+  const anchor = x(latest.at)
+  if (anchor === undefined) return null
+  const label =
+    'リセット　' + pct(latest.before.remainingPercent) + ' → ' + pct(latest.after.remainingPercent)
+  const width = Math.min(plot.width, 88 + (label.length - 5) * 7)
+  const center = Math.min(plot.x + plot.width - width / 2, Math.max(plot.x + width / 2, anchor))
+  // Keep the latest change legible even with hundreds of short windows.
+  const dense = markers.length * 12 > plot.width
+  const from = y(latest.before.remainingPercent)
+  const to = y(latest.after.remainingPercent)
+  return (
+    <g className="resetMarkers" pointerEvents="none" fill="var(--green)">
+      {markers.map((m) => {
+        const px = x(m.at)
+        if (px === undefined) return null
+        const active = m === latest
+        return (
+          <line
+            key={m.at}
+            x1={px}
+            x2={px}
+            y1={plot.y - 6}
+            y2={dense && !active ? plot.y - 2 : plot.y + plot.height}
+            stroke="currentColor"
+            strokeDasharray="4 4"
+            opacity={active ? 1 : 0.42}
+            strokeWidth={active ? 1.8 : 1}
+          />
+        )
+      })}
+      {from !== undefined && to !== undefined && from - to > 24 && (
+        <path d={`M${anchor} ${to + 7} l-5 8 h10 Z`} />
+      )}
+      {[latest.before, latest.after].map((p) => (
+        <circle
+          key={p.at}
+          cx={x(p.at)}
+          cy={y(p.remainingPercent)}
+          r={4.5}
+          stroke="var(--surface)"
+          strokeWidth={2}
+        />
+      ))}
+      <rect
+        x={center - width / 2}
+        y={plot.y - 36}
+        width={width}
+        height={25}
+        rx={7}
+        fill="#142822"
+        stroke="#33624e"
+      />
+      <text x={center} y={plot.y - 19} fontWeight={600} fontSize={12} textAnchor="middle">
+        {label}
+      </text>
+    </g>
+  )
+}
+
 function HistoryView({ last, client }: { last: number; client: Client }) {
   const [days, setDays] = useState(7),
     [selection, select] = useState('')
@@ -55,8 +124,11 @@ function HistoryView({ last, client }: { last: number; client: Client }) {
     }
   const key = options.has(selection) ? selection : [...options.keys()][0]
   const color = options.get(key)?.color ?? colors.codex
-  const samples = points(history, key),
-    data = reducePoints(samples)
+  const samples = points(history, key)
+  const markers = resetMarkers(history, key, samples)
+  const latest = markers.at(-1)
+  const starts = new Set(markers.map((m) => m.after.at))
+  const data = reducePoints(samples, new Set(markers.flatMap((m) => [m.before.at, m.after.at])))
   const daysOfWeek = weekdayAverages(samples)
   const currencies = [...new Set(history.costs.map((c) => c.currency))]
   const cur = currencies.includes(currency) ? currency : currencies[0]
@@ -97,8 +169,8 @@ function HistoryView({ last, client }: { last: number; client: Client }) {
       </div>
       <section className="chartBox">
         <div className="flex between">
-          <h2>消費率の推移</h2>
-          <h2 style={{ color }}>{pct(data.at(-1)?.value ?? null)}</h2>
+          <h2>残り枠の推移</h2>
+          <h2 style={{ color }}>最終観測 {pct(data.at(-1)?.remainingPercent ?? null)}</h2>
         </div>
         <small>
           {data.length
@@ -106,8 +178,8 @@ function HistoryView({ last, client }: { last: number; client: Client }) {
             : '選択期間に観測はありません'}
         </small>
         {data.length > 0 && (
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={data} margin={{ top: 10, bottom: 0, right: 24 }}>
+          <ResponsiveContainer width="100%" height={latest ? 270 : 240}>
+            <LineChart data={data} margin={{ top: latest ? 40 : 10, bottom: 0, right: 24 }}>
               <CartesianGrid stroke="#2c2d35" vertical={false} />
               <XAxis
                 {...axis}
@@ -126,16 +198,36 @@ function HistoryView({ last, client }: { last: number; client: Client }) {
                 formatter={(v) => pct(Number(v))}
               />
               <Line
-                dataKey="value"
-                name="消費率"
+                dataKey="remainingPercent"
+                name="残り枠"
+                shape={(props) => (
+                  <LineDrawShape
+                    {...props}
+                    points={props.points?.flatMap((p, i) =>
+                      starts.has(data[i]?.at) ? [{ x: null, y: null }, p] : [p],
+                    )}
+                  />
+                )}
                 type="stepAfter"
-                strokeWidth={2.5}
+                strokeWidth={markers.length > 60 ? 1 : 2.5}
                 stroke={color}
                 isAnimationActive={false}
                 dot={data.length < 30 ? { r: 4, fill: color, stroke: '#17181c' } : false}
               />
+              <ResetMarkers markers={markers} />
             </LineChart>
           </ResponsiveContainer>
+        )}
+        {latest && (
+          <div className="resetNote">
+            <span>直近のリセット予定 {date(latest.at)}</span>
+            <span>
+              観測値　{date(latest.before.at)} {pct(latest.before.remainingPercent)} →{' '}
+              <span className="afterReset">
+                {date(latest.after.at)} {pct(latest.after.remainingPercent)}
+              </span>
+            </span>
+          </div>
         )}
       </section>
       <div className="charts">

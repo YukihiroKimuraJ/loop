@@ -1,3 +1,4 @@
+import { points, reducePoints, resetMarkers, seriesId } from '../shared/history.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createDemo, scenarios } from '../demo/data.ts'
@@ -58,4 +59,60 @@ test('Demo edits stay in one instance and update only current costs', async () =
   assert.equal(after.costs.at(-1)!.amount, 65)
   assert.equal((await switched.dashboard()).subscriptions.length, 5)
   assert.equal((await createDemo(now)(scenarios[0]).dashboard()).subscriptions.length, 4)
+})
+
+test('Remaining quota matches the demo gauge and both observations around the weekly reset', async () => {
+  const client = createDemo(now)(scenarios[1])
+  const history = await client.history(7)
+  const weekly = (await client.dashboard()).usage[0].windows.find((w) => w.windowDuration === 10080)!
+  const key = seriesId('codex', weekly)
+  const readings = points(history, key)
+  const markers = resetMarkers(history, key, readings)
+  assert.equal(markers.length, 1)
+  const [{ at, before, after }] = markers
+  assert.equal(at, weekly.resetsAt! - 7 * day)
+  assert.ok(before.at < at && at <= after.at)
+  assert.deepEqual([before.remainingPercent, after.remainingPercent], [25, 100])
+  assert.equal(readings.at(-1)!.remainingPercent, weekly.remainingPercent)
+  assert.equal(weekly.remainingPercent, 88)
+  assert.deepEqual(
+    resetMarkers(
+      history,
+      key,
+      readings.filter((r) => r.at < at),
+    ),
+    [],
+  )
+  assert.deepEqual(
+    resetMarkers(
+      history,
+      key,
+      readings.filter((r) => r.at >= at),
+    ),
+    [],
+  )
+  assert.deepEqual(resetMarkers({ ...history, resets: [] }, key, readings), [])
+  assert.deepEqual(resetMarkers(history, key, []), [])
+})
+
+test('Short-window reset readings survive chart reduction and use actual percentages', async () => {
+  const history = await createDemo(now)(scenarios[0]).history(90)
+  const key = seriesId('claude', history.samples.find((s) => s.provider === 'claude')!.windows[1])
+  const readings = points(history, key)
+  const markers = resetMarkers(history, key, readings)
+  assert.ok(markers.length > 400)
+  const keep = new Set(markers.flatMap((m) => [m.before.at, m.after.at]))
+  const reduced = reducePoints(readings, keep)
+  const times = new Set(reduced.map((p) => p.at))
+  assert.ok([...keep].every((t) => times.has(t)))
+  assert.ok(reduced.every((p, i) => !i || reduced[i - 1].at < p.at))
+  const { before, after, at } = markers.at(-1)!
+  const changed = [
+    { ...before, remainingPercent: 0 },
+    { ...after, at, remainingPercent: 94 },
+  ]
+  const [reset] = resetMarkers(history, key, changed)
+  assert.equal(reset.before.remainingPercent, 0)
+  assert.equal(reset.after.remainingPercent, 94)
+  assert.deepEqual(resetMarkers(history, key, [before, { ...after, end: at }]), [])
 })

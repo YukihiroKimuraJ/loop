@@ -290,8 +290,8 @@ export default function Overview({
         <div className="row columns">
           <span>サービス</span>
           <span>利用枠</span>
-          <span>消費率</span>
           <span>残り</span>
+          <span>消費率</span>
           <span>リセットまで</span>
           <span>利用ペース</span>
           <span>最終取得</span>
@@ -310,13 +310,13 @@ export default function Overview({
               </span>
             </span>
             <span className="window">{w.name}</span>
-            <span className="consumed">
+            <span className="remaining">
               <span className="track">
-                <span style={{ width: w.usedPercent + '%', backgroundColor: colors[u.provider] }} />
+                <span style={{ width: w.remainingPercent + '%', backgroundColor: colors[u.provider] }} />
               </span>
-              {pct(w.usedPercent)}
+              {pct(w.remainingPercent)}
             </span>
-            <b className="remaining">{pct(w.remainingPercent)}</b>
+            <span className="consumed">{pct(w.usedPercent)}</span>
             <span className="deadline">
               {w.resetsAt ? (
                 <>
