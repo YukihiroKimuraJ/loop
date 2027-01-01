@@ -6,3 +6,22 @@ Loop は単一ユーザーの Mac 向け。管理画面と API は 127.0.0.1 に
 - SQLite とバックアップは暗号化されない。契約や利用履歴を含むため所有者だけが読める場所に保管する。保存先をリポジトリ内に変更しない。
 - Claude の連携ファイルには利用枠以外の情報も含まれ得る。共有の一時ディレクトリに生の JSON を書かず、ユーザー専用ディレクトリに必要な項目だけを保存する。
 - 脆弱性の報告には GitHub の非公開報告機能が有効ならそれを利用する。連絡方法の確認を含め、公開 Issue に機密情報や攻撃手順を投稿しない。
+
+## 公開前の確認
+
+公開するブランチとファイル一覧を確認し、[Gitleaks](https://github.com/gitleaks/gitleaks) で履歴と公開予定のファイルを検査する。検出値をログや Issue に残さないようにする。
+
+```sh
+git ls-files
+git diff --cached --check
+gitleaks git --redact=100 --log-opts="main --full-history" .
+(
+  set -eu
+  snapshot=$(mktemp -d)
+  trap 'rm -rf "$snapshot"' EXIT
+  git checkout-index --all --prefix="$snapshot/"
+  gitleaks dir --redact=100 "$snapshot"
+)
+```
+
+さらにコミットの作者・メールアドレス、個人用の絶対パス、実際の利用履歴や契約情報、添付画像を目視で確認する。自動検査ですべての個人情報が検出できるわけではない。もし有効な鍵を公開した場合は直ちに失効・再発行し、履歴や配布物への残存を調べる。
