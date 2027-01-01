@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 154" width="960" height="154">
+  <title>Loop</title>
+  <defs>
+    <linearGradient id="ribbon" x1="7" y1="56" x2="93" y2="16" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7956ee"/>
+      <stop offset=".48" stop-color="#a38aff"/>
+      <stop offset="1" stop-color="#c8baff"/>
+    </linearGradient>
+
+    <linearGradient id="fade">
+      <stop stop-color="#967dfe" stop-opacity="0"/>
+      <stop offset=".68" stop-color="#9b81ff"/>
+      <stop offset="1" stop-color="#9b81ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    svg { color:#20202c }
+    @media (prefers-color-scheme: dark) { svg { color:#f5f4fd } }
+    .pulse { opacity:0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: sweep 5s ease-in-out infinite; stroke-dasharray:18 300 }
+      @keyframes sweep {
+        0%, 24% { opacity:0; stroke-dashoffset:22 }
+        32%, 60% { opacity:.85 }
+        70%, 100% { opacity:0; stroke-dashoffset:-237 }
+      }
+      .signal { animation: signal 5s ease-in-out infinite; transform-origin:150px 77px }
+      @keyframes signal { 0%, 70%, 100% { transform:scaleY(.75) } 42% { transform:scaleY(1) } }
+    }
+  </style>
+  <g id="signal" class="signal" fill="none" stroke="url(#fade)" stroke-linecap="round">
+    <path stroke-width="3" stroke-dasharray=".1 11.9" d="M4 77H306" opacity=".8"/>
+    <path stroke-width="3" d="M100 73v8m24-11v14m24-19v24m12-30v36m12-42v48m12-34v20m12-12v4m12-9v14m12-30v46m12-60v74m12-57v40m12-28v16m12-14v12m12-9v6" opacity=".85"/>
+  </g>
+  <use xlink:href="#signal" transform="translate(960 0) scale(-1 1)"/>
+  <g transform="translate(330 35)">
+    <path id="mark" fill="none" stroke="url(#ribbon)" stroke-width="13" stroke-linecap="round"
+    d="M38 21C33 16 30 14 24 14C11 14 7 26 7 36S12 58 25 58C44 58 55 14 75 14C88 14 93 26 93 36S89 58 76 58C70 58 67 56 62 51"/>
+  <g fill="currentColor" fill-rule="evenodd">
+    <path d="M116 5h12v48h25v11h-37Z"/>
+    <path id="o" d="M177 19a23 23 0 1 1 0 46a23 23 0 1 1 0-46M177 29a11.5 13 0 1 0 0 26a11.5 13 0 1 0 0-26"/>
+    <use xlink:href="#o" x="49"/>
+    <path d="M253 20h11v6c3-5 9-7 15-7 12 0 20 10 20 23s-8 23-20 23c-6 0-11-2-14.5-6v20H253ZM276 29a11.5 13 0 1 0 0 26a11.5 13 0 1 0 0-26"/>
+  </g>
+    <path class="pulse" fill="none" stroke="#eae4ff" stroke-width="5" stroke-linecap="round"
+    d="M38 21C33 16 30 14 24 14C11 14 7 26 7 36S12 58 25 58C44 58 55 14 75 14C88 14 93 26 93 36S89 58 76 58C70 58 67 56 62 51"/>
+  </g>
+</svg>
