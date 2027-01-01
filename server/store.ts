@@ -1,3 +1,4 @@
+import { summarizeHistory } from '../shared/history.ts'
 import { isClaudeSource } from './statusline.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
@@ -7,7 +8,6 @@ import {
   analyze,
   day,
   ids,
-  monthly,
   providers,
   type Snapshot,
   type Usage,
@@ -20,7 +20,6 @@ import {
 
 export const dbFile = join(dataDir, 'loop.sqlite')
 const decode = <T>(r: Record<string, unknown>) => JSON.parse(String(r.body)) as T
-const monthOf = (date: Date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')
 export class Store {
   db: DatabaseSync
   constructor(file = dbFile) {
@@ -165,8 +164,6 @@ export class Store {
       .all(start, now)
       .map(decode<Snapshot>)
     // Include the last measurement before the range if the reset itself is inside it.
-    const last = new Map<string, History['resets'][number]>()
-    const resets: History['resets'] = []
     const previous = ids
       .map((id) =>
         this.db
@@ -175,38 +172,6 @@ export class Store {
       )
       .filter((r) => !!r)
       .map(decode<Snapshot>)
-    for (const s of [...previous, ...samples])
-      for (const w of s.windows) {
-        // A provider can revise a pending reset. Keep only the last schedule
-        // observed before its deadline and skip expired responses.
-        const key = JSON.stringify([s.provider, w.modelGroup, w.name])
-        const pending = last.get(key)
-        if (pending && pending.resetsAt! <= s.fetchedAt) {
-          resets.push(pending)
-          last.delete(key)
-        }
-        if (w.resetsAt && w.resetsAt >= start && w.resetsAt > s.fetchedAt)
-          last.set(key, { ...w, provider: s.provider, observedAt: s.fetchedAt })
-        else if (w.resetsAt !== null) last.delete(key)
-      }
-    for (const item of last.values()) if (item.resetsAt! <= now) resets.push(item)
-    const costs: History['costs'] = []
-    const date = new Date(now)
-    const tracked = new Set<string>()
-    for (let i = 11; i >= 0; i--) {
-      const month = new Date(date.getFullYear(), date.getMonth() - i, 1)
-      const until = new Date(month.getFullYear(), month.getMonth() + 1, 1).getTime() - 1
-      const sums = new Map<string, number>()
-      for (const s of this.subscriptions(Math.min(now, until))) {
-        const cost = monthly(s)
-        if (s.status === 'active' && cost !== null) {
-          tracked.add(s.currency)
-          sums.set(s.currency, (sums.get(s.currency) ?? 0) + cost)
-        }
-      }
-      for (const currency of tracked)
-        costs.push({ month: monthOf(month), currency, amount: sums.get(currency) ?? 0 })
-    }
-    return { samples, resets: resets.sort((a, b) => b.resetsAt! - a.resetsAt!), costs }
+    return summarizeHistory(samples, previous, start, now, (at) => this.subscriptions(at))
   }
 }

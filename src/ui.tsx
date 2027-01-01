@@ -114,12 +114,3 @@ export function Modal({
     </dialog>
   )
 }
-export async function api<T>(path: string, method = 'GET', data?: unknown): Promise<T> {
-  const r = await fetch('/api/' + path, {
-    method,
-    headers: data ? { 'Content-Type': 'application/json' } : {},
-    body: data ? JSON.stringify(data) : undefined,
-  })
-  if (!r.ok && !(path === 'refresh' && [409, 429].includes(r.status))) throw Error('通信に失敗しました')
-  return r.json()
-}

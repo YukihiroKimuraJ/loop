@@ -13,5 +13,5 @@
     "jsx": "react-jsx",
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "shared", "server", "test", "scripts"]
+  "include": ["demo", "src", "shared", "server", "test", "scripts"]
 }

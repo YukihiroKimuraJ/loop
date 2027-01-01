@@ -163,7 +163,7 @@ function Detail({
   w: W
   now: number
   close: () => void
-  refresh: () => void
+  refresh?: () => void
 }) {
   return (
     <Modal title={providers[u.provider] + ' · ' + w.name} close={close}>
@@ -197,22 +197,24 @@ function Detail({
         消費率と経過率の差が −10 pt 以下なら余裕あり、+10 pt
         以上なら上限注意です。予測は開始からの平均ペースを使います。
       </small>
-      <div className="actions">
-        <button
-          className="btn"
-          onClick={refresh}
-          disabled={!u.enabled || u.refreshing || u.refreshAfter > now}
-        >
-          <RefreshCw size={14} />
-          {!u.enabled
-            ? '収集停止中'
-            : u.refreshAfter > now
-              ? '更新待ち'
-              : u.minutes === null
-                ? '再読み込み'
-                : '再取得'}
-        </button>
-      </div>
+      {refresh && (
+        <div className="actions">
+          <button
+            className="btn"
+            onClick={refresh}
+            disabled={!u.enabled || u.refreshing || u.refreshAfter > now}
+          >
+            <RefreshCw size={14} />
+            {!u.enabled
+              ? '収集停止中'
+              : u.refreshAfter > now
+                ? '更新待ち'
+                : u.minutes === null
+                  ? '再読み込み'
+                  : '再取得'}
+          </button>
+        </div>
+      )}
     </Modal>
   )
 }
@@ -225,7 +227,7 @@ export default function Overview({
   data: Dashboard
   now: number
   edit: (s: Subscription) => void
-  refresh: (id: Provider) => void
+  refresh?: (id: Provider) => void
 }) {
   const [filter, setFilter] = useState('すべて')
   const [detail, show] = useState<Selection | null>(null)
@@ -337,7 +339,13 @@ export default function Overview({
         {!available.length && <div className="empty">表示できる利用枠がありません</div>}
       </div>
       {detail && u && w && (
-        <Detail usage={u} w={w} now={now} close={() => show(null)} refresh={() => refresh(u.provider)} />
+        <Detail
+          usage={u}
+          w={w}
+          now={now}
+          close={() => show(null)}
+          refresh={refresh && (() => refresh(u.provider))}
+        />
       )}
     </>
   )

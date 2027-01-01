@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>AI サブスクを、余すことなく活用する。</strong><br>
-  日本語 · <a href="README.en.md" lang="en">English</a> · <a href="#クイックスタート">クイックスタート</a> · <a href="docs/providers.md">連携設定</a>
+  日本語 · <a href="README.en.md" lang="en">English</a> · <strong><a href="https://yukihirokimuraj.github.io/loop/">デモを試す</a></strong> · <a href="#クイックスタート">クイックスタート</a> · <a href="docs/providers.md">連携設定</a>
 </p>
 
 次のコードレビューは、どの AI に頼もう？
@@ -15,6 +15,8 @@
 </picture>
 
 *表示はサンプルデータです。Claude Code は週次枠があと1日2時間でリセットされ、このままのペースなら 73.9% 余る見込みです。*
+
+[ブラウザで試す](https://yukihirokimuraj.github.io/loop/) · ログイン不要。「サンプル」を切り替えると、おすすめの AI が変わります。デモは架空のデータだけを使い、契約の編集は再読み込みで元に戻ります。
 
 ## クイックスタート
 

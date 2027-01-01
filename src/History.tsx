@@ -12,21 +12,24 @@ import {
 } from 'recharts'
 import { providers, type History } from '../shared/model.ts'
 import { seriesId, points, weekdayAverages, reducePoints } from '../shared/history.ts'
-import { api, date, pct, money, colors } from './ui'
+import type { Client } from './client'
+import { date, pct, money, colors } from './ui'
 const axis = { tick: { fill: '#999ba9', fontSize: 11 }, tickLine: false, axisLine: false }
 const tip = {
   contentStyle: { background: '#1c1d24', border: '1px solid #41414a', borderRadius: 8, fontSize: 12 },
   cursor: { fill: '#ffffff08', stroke: '#494953' },
 }
-function HistoryView({ last }: { last: number }) {
+function HistoryView({ last, client }: { last: number; client: Client }) {
   const [days, setDays] = useState(7),
     [selection, select] = useState('')
   const [history, save] = useState<History>(),
     [error, fail] = useState(false)
+  const [limit, setLimit] = useState(30)
   const [currency, choose] = useState('')
   useEffect(() => {
     let active = true
-    api<History>('history?days=' + days)
+    client
+      .history(days)
       .then((h) => {
         if (active) {
           save(h)
@@ -39,7 +42,7 @@ function HistoryView({ last }: { last: number }) {
     return () => {
       active = false
     }
-  }, [days, last])
+  }, [days, last, client])
   if (error) return <div className="empty panel">履歴の取得に失敗しました</div>
   if (!history) return <div className="empty">履歴を読み込み中…</div>
   const options = new Map<string, { name: string; color: string }>()
@@ -81,6 +84,7 @@ function HistoryView({ last }: { last: number }) {
               aria-pressed={days === n}
               onClick={() => {
                 if (n !== days) {
+                  setLimit(30)
                   setDays(n)
                   save(undefined)
                 }
@@ -197,7 +201,7 @@ function HistoryView({ last }: { last: number }) {
         {!history.resets.length ? (
           <div className="empty">この期間にリセットを迎えた利用枠はありません</div>
         ) : (
-          history.resets.map((r, i) => (
+          history.resets.slice(0, limit).map((r, i) => (
             <div key={i} className="histRow">
               <b>
                 {providers[r.provider]} {r.modelGroup} · {r.name}
@@ -209,6 +213,11 @@ function HistoryView({ last }: { last: number }) {
               <span>リセット {date(r.resetsAt)}</span>
             </div>
           ))
+        )}
+        {history.resets.length > limit && (
+          <button className="btn" onClick={() => setLimit(limit + 30)}>
+            さらに表示（残り{history.resets.length - limit}件）
+          </button>
         )}
       </section>
     </>

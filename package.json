@@ -15,7 +15,8 @@
     "backup": "node scripts/backup.ts",
     "setup:cli": "bash scripts/setup-cli.sh",
     "launchd": "node scripts/launchd.ts",
-    "restore": "node scripts/restore.ts"
+    "restore": "node scripts/restore.ts",
+    "build:demo": "tsc --noEmit && node scripts/build-demo.ts"
   },
   "dependencies": {
     "@lobehub/icons-static-svg": "^1.107.0",

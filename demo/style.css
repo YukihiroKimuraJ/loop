@@ -1,0 +1,58 @@
+.demoLabel {
+  padding: 3px 7px;
+  color: #c6b6ff;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  background: #231e35;
+  border: 1px solid #43385e;
+  border-radius: 6px;
+}
+.install {
+  color: #cec1ff;
+  background: #211d31;
+  border-color: #403658;
+}
+.scenario {
+  font-size: 12px;
+  color: var(--muted);
+}
+.scenario select {
+  color: #ebe9f5;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gauge line,
+  .track span {
+    transition:
+      opacity 0.36s ease,
+      width 0.36s ease;
+  }
+}
+@media (max-width: 900px) {
+  header > .wrap {
+    gap: 16px;
+  }
+}
+@media (max-width: 700px) {
+  header > .wrap {
+    gap: 0;
+  }
+  .install {
+    font-size: 11px;
+    gap: 4px;
+    padding: 0 7px;
+  }
+  .scenario {
+    gap: 6px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .scenario svg,
+  .installText {
+    display: none;
+  }
+  .scenario select {
+    padding: 5px;
+  }
+}

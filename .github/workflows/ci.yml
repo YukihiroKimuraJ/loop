@@ -24,4 +24,5 @@ jobs:
       - run: bash -n scripts/setup-cli.sh && sh -n scripts/claude-statusline.sh
       - run: jq --version && npm test
       - run: npm run build
+      - run: npm run build:demo
       - run: npm run launchd && plutil -lint .local/launchd/*.plist

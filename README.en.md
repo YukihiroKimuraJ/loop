@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>Make every AI subscription count.</strong><br>
-  <a href="README.md" lang="ja">日本語</a> · English · <a href="#quick-start">Quick start</a> · <a href="#provider-setup">Provider setup</a>
+  <a href="README.md" lang="ja">日本語</a> · English · <strong><a href="https://yukihirokimuraj.github.io/loop/">Try the demo</a></strong> · <a href="#quick-start">Quick start</a> · <a href="#provider-setup">Provider setup</a>
 </p>
 
 Which AI should you ask to review your next pull request?
@@ -15,6 +15,8 @@ Which AI should you ask to review your next pull request?
 </picture>
 
 *Sample data. Claude Code resets in 26 hours. At this pace, 73.9% of its weekly quota will go unused. The dashboard UI is in Japanese.*
+
+[Try it in your browser](https://yukihirokimuraj.github.io/loop/) without signing in. Switch scenarios using the サンプル menu to see how recommendations change. The demo uses synthetic data. Reloading the page resets your edits.
 
 ## Quick start
 

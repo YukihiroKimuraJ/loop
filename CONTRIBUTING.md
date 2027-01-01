@@ -19,7 +19,13 @@ git diff --check
 LOOP_PORT=4318 LOOP_DATA_DIR="$HOME/Library/Application Support/Loop-dev" npm run dev
 ```
 
-開発サーバーも起動時に連携先の CLI やローカルファイルを利用します。外部サービスに接続せずに確認する場合は自動テストを利用してください。
+開発サーバーも起動時に連携先の CLI やローカルファイルを利用します。外部サービスに接続せず画面を確認するには、次のデモを使えます。
+
+## デモの開発
+
+`npm run build:demo` で [デモ専用の入り口](demo/main.tsx) から静的ファイルを `dist-demo/` に生成します。`npx vite preview --outDir dist-demo --host 127.0.0.1` でローカル確認できます。通常版の `dist/` と保存先が異なり、どちらのビルドも公開処理は行いません。
+
+デモは [合成データ](demo/data.ts) とブラウザ内のメモリだけを使用します。サーバー用コードや取得 API を読み込まず、履歴や予測の計算は通常版と共有します。サンプルを変更した場合は、概要と履歴の整合性を [テスト](test/demo.test.ts) で確認してください。
 
 ## プロバイダーを追加する
 

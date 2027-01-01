@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, CreditCard, Pencil, Plus } from 'lucide-react'
 import { otherAI, general, monthly, type Dashboard, type Subscription } from '../shared/model.ts'
-import { Logo, money, Modal, plan, api } from './ui'
+import { Logo, money, Modal, plan } from './ui'
 const states = { active: '契約中', pending: '確認待ち', cancelled: '解約済み' }
 export const blank: Subscription = {
   id: '',
@@ -17,10 +17,14 @@ export const blank: Subscription = {
 }
 export function Editor({
   initial,
+  save,
+  demo,
   close,
   saved,
 }: {
   initial: Subscription
+  save: (s: Subscription) => Promise<void>
+  demo: boolean
   close: () => void
   saved: () => void
 }) {
@@ -35,7 +39,7 @@ export function Editor({
     wait(true)
     fail(false)
     try {
-      await api('subscriptions' + (s.id ? '/' + s.id : ''), s.id ? 'PUT' : 'POST', s)
+      await save(s)
       saved()
       close()
     } catch {
@@ -125,16 +129,22 @@ export function Editor({
               ))}
             </select>
           </label>
-          <label className="wide">
-            契約管理ページ
-            <input
-              type="url"
-              placeholder="https://"
-              value={s.url}
-              onChange={(e) => change({ url: e.target.value })}
-            />
-            <small>認証情報やクエリを含まない HTTPS URL</small>
-          </label>
+          {demo ? (
+            <small className="wide">
+              デモの変更はこのタブ内のみ有効です。ページを再読み込みすると元に戻ります。
+            </small>
+          ) : (
+            <label className="wide">
+              契約管理ページ
+              <input
+                type="url"
+                placeholder="https://"
+                value={s.url}
+                onChange={(e) => change({ url: e.target.value })}
+              />
+              <small>認証情報やクエリを含まない HTTPS URL</small>
+            </label>
+          )}
         </div>
         {error && <p className="amber">保存できません。入力内容と接続を確認してください。</p>}
         <div className="actions">

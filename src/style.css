@@ -863,7 +863,7 @@ select {
     padding: 14px 15px;
     position: relative;
     display: grid;
-    grid-template-columns: 1fr 106px;
+    grid-template-columns: minmax(0, 1fr) 106px;
     grid-template-rows: auto auto auto;
     gap: 9px;
   }
@@ -1073,7 +1073,7 @@ select {
 }
 @media (max-width: 370px) {
   .card {
-    grid-template-columns: 1fr 80px;
+    grid-template-columns: minmax(0, 1fr) 80px;
     padding: 12px;
   }
   .gauge {
