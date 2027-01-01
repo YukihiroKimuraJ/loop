@@ -80,7 +80,7 @@ export class Collector {
       this.store.record(p.id, 'ok', null, sample, sample.fetchedAt)
       return
     }
-    // Retire errors from the previous collector and recover after a local read error.
+    // A successful scan clears read errors without advancing the observation time.
     const status = isClaudeSource(last?.source) ? 'ok' : 'waiting'
     if (probe?.status !== status) this.store.record(p.id, status, null, undefined, last?.fetchedAt)
   }

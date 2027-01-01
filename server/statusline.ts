@@ -40,7 +40,7 @@ export function parseStatusLine(input: unknown, fetchedAt: number): Snapshot | n
   return { provider: 'claude', account: null, plan: null, source: statusLineSource, windows, fetchedAt }
 }
 
-// The existing status line writes its last input in-place. A partial write is
+// Writers may update a file in place. A partial write is
 // retried on the next local scan. An unchanged file must never refresh the timestamp.
 async function readLocal(file: string, since: number): Promise<{ input: unknown; at: number } | null> {
   const fd = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK).catch(

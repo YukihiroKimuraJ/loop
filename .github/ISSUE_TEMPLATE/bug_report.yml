@@ -1,0 +1,28 @@
+name: 不具合報告
+description: Loop の動作や表示の問題を報告する
+body:
+  - type: markdown
+    attributes:
+      value: |
+        公開される内容です。認証情報、会話、CLI の生出力、DB、個人情報を含む画像は添付しないでください。
+        脆弱性は [非公開で報告](https://github.com/YukihiroKimuraJ/loop/security/advisories/new) してください。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 動作環境
+      description: macOS、Node.js、Loop のバージョンまたはコミット、関連する CLI のバージョン
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: 実際の契約やアカウントの情報は架空の値に置き換えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 期待した動作と実際の動作
+    validations:
+      required: true

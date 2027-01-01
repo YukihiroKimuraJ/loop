@@ -120,7 +120,7 @@ export class Store {
   usage(id: Provider, now = Date.now()): Usage {
     const probe = this.probe(id)
     const last = this.latest(id)
-    // Retain old CodexBar data in history without attributing it to statusLine.
+    // Keep legacy Claude samples in history only, separate from current local sources.
     const sample = id === 'claude' && !isClaudeSource(last?.source) ? null : last
     const minutes = id === 'claude' ? null : this.minutes(id)
     const control = this.db.prepare('SELECT * FROM controls WHERE id=?').get(id)
